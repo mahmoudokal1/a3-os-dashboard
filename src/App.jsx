@@ -78,7 +78,7 @@ function Login({ onAuthenticated }) {
       <div className="ambient ambient-a" />
       <div className="ambient ambient-b" />
       <form className="login-card glass" onSubmit={submit}>
-        <div className="brand-mark">A³</div>
+        <img className="a3-full-logo" src="/a3-logo.png" alt="A³ JEANS" />
         <p className="eyebrow">BUSINESS INTELLIGENCE</p>
         <h1>Welcome to A³ OS</h1>
         <p className="login-copy">Your private operations and performance workspace.</p>
@@ -357,13 +357,13 @@ export default function App() {
   useEffect(() => { bootstrap(); }, [bootstrap]);
 
   if (state.status === 'checking') {
-    return <div className="loading-screen"><div className="brand-mark">A³</div><span>Opening Glass Intelligence…</span></div>;
+    return <div className="loading-screen"><img className="a3-full-logo" src="/a3-logo.png" alt="A³ JEANS" /><span>Opening Glass Intelligence…</span></div>;
   }
 
   if (state.status === 'login') return <Login onAuthenticated={bootstrap} />;
 
   if (state.status === 'error') {
-    return <div className="fatal-screen"><div className="brand-mark">A³</div><h1>Dashboard unavailable</h1><p>{state.error}</p><button className="primary-button" onClick={bootstrap}>Try again</button></div>;
+    return <div className="fatal-screen"><img className="a3-full-logo" src="/a3-logo.png" alt="A³ JEANS" /><h1>Dashboard unavailable</h1><p>{state.error}</p><button className="primary-button" onClick={bootstrap}>Try again</button></div>;
   }
 
   return <Dashboard initialData={state.data} onUnauthenticated={() => setState({ status: 'login', data: null })} />;
