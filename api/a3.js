@@ -9,7 +9,7 @@ const ALLOWED_ACTIONS = new Set([
   'health',
   'dashboard.overview',
   'orders.list',
-  'orders.get',
+  'orders.live', 'orders.detail', 'orders.update', 'orders.fulfillment', 'orders.cancel', 'orders.paid', 'orders.job',
   'sync.status',
   'sync.orders',
   'sync.catalog'

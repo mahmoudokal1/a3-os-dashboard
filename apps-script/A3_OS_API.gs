@@ -159,8 +159,15 @@ function a3ApiDispatch_(request) {
 
   if (action === 'health') return a3ApiHealth_();
   if (action === 'dashboard.overview') return a3ApiDashboardOverview_(payload);
+  if (action === 'orders.live') return a3OrdersLive_(payload);
+  if (action === 'orders.detail') return a3OrdersDetail_(payload);
+  if (action === 'orders.update') return a3OrdersWrite_(payload, 'update');
+  if (action === 'orders.fulfillment') return a3OrdersWrite_(payload, 'fulfillment');
+  if (action === 'orders.cancel') return a3OrdersWrite_(payload, 'cancel');
+  if (action === 'orders.paid') return a3OrdersWrite_(payload, 'paid');
+  if (action === 'orders.job') return a3OrdersJob_(payload);
+  if (action === 'bosta.event') return a3BostaEvent_(payload);
   if (action === 'orders.list') return a3ApiOrdersList_(payload);
-  if (action === 'orders.get') return a3ApiOrderDetail_(payload);
   if (action === 'sync.status') return a3ApiSyncStatus_();
   if (action === 'sync.orders') return a3ApiRunOrdersSync_();
   if (action === 'sync.catalog') return a3ApiRunCatalogSync_();
@@ -293,62 +300,6 @@ function a3ApiPublicOrder_(order) {
     currency: String(order.currency || 'EGP'),
     cancelled: Boolean(order.cancelled_at)
   };
-}
-
-function a3ApiOrderDetail_(payload) {
-  a3ApiRequireSetup_();
-
-  var orderId = String(payload.orderId || '').trim();
-  if (!orderId) throw new Error('INVALID_REQUEST: orderId is required.');
-
-  var order = a3ApiReadTable_('Shopify_Orders').filter(function(row) {
-    return String(row.order_id || '') === orderId;
-  })[0];
-
-  if (!order) throw new Error('NOT_FOUND: Order was not found.');
-
-  var items = a3ApiReadTable_('Shopify_Order_Items').filter(function(row) {
-    return String(row.order_id || '') === orderId && a3ApiPresent_(row);
-  });
-
-  var result = a3ApiPublicOrder_(order);
-  result.originalTotal = a3ApiNumber_(order.original_total);
-  result.subtotal = a3ApiNumber_(order.current_subtotal);
-  result.shipping = a3ApiNumber_(order.current_shipping);
-  result.received = a3ApiNumber_(order.total_received_shopify);
-  result.outstanding = a3ApiNumber_(order.total_outstanding_shopify);
-  result.cancelledAt = a3ApiIso_(order.cancelled_at);
-  result.closedAt = a3ApiIso_(order.closed_at);
-  result.paymentMethods = a3ApiParseJson_(order.payment_methods_json, []);
-  result.tags = a3ApiParseJson_(order.tags_json, []);
-  result.tracking = a3ApiParseJson_(order.tracking_json, []);
-  result.items = items.map(function(item) {
-    return {
-      lineId: String(item.line_id || ''),
-      title: String(item.title || ''),
-      variantTitle: String(item.variant_title || ''),
-      sku: String(item.sku || ''),
-      quantity: a3ApiNumber_(item.quantity),
-      currentQuantity: a3ApiNumber_(item.current_quantity),
-      unitPrice: a3ApiNumber_(item.original_unit_price),
-      discountedTotal: a3ApiNumber_(item.discounted_total),
-      jacketColor: String(item.jacket_color || ''),
-      jacketSize: String(item.jacket_size || ''),
-      bundleSize: String(item.bundle_size || ''),
-      extraSwap: String(item.extra_swap || '')
-    };
-  });
-  return result;
-}
-
-function a3ApiParseJson_(value, fallback) {
-  if (value === null || value === undefined || value === '') return fallback;
-  if (typeof value === 'object') return value;
-  try {
-    return JSON.parse(String(value));
-  } catch (error) {
-    return fallback;
-  }
 }
 
 function a3ApiSyncStatus_() {
